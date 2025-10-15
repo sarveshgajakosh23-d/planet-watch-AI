@@ -1,0 +1,452 @@
+import React, { useState } from 'react';
+import { Menu, Map, Layers, Box, FileText, Settings, Upload, AlertTriangle, Download, Eye, Calculator } from 'lucide-react';
+
+const MiningWireframes = () => {
+  const [activeScreen, setActiveScreen] = useState('dashboard');
+
+  const screens = [
+    { id: 'dashboard', name: 'Dashboard', icon: Menu },
+    { id: 'map', name: 'Map Analysis', icon: Map },
+    { id: 'detection', name: 'Detection', icon: Layers },
+    { id: 'volume', name: 'Volume Calc', icon: Calculator },
+    { id: 'viz3d', name: '3D Viewer', icon: Box },
+    { id: 'report', name: 'Reports', icon: FileText }
+  ];
+
+  return (
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <div className="w-64 bg-gray-800 text-white p-4">
+        <div className="mb-8">
+          <h1 className="text-xl font-bold">Mining Monitor</h1>
+          <p className="text-xs text-gray-400 mt-1">v1.0 - Satellite Detection</p>
+        </div>
+        
+        <nav className="space-y-2">
+          {screens.map(screen => {
+            const Icon = screen.icon;
+            return (
+              <button
+                key={screen.id}
+                onClick={() => setActiveScreen(screen.id)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded transition ${
+                  activeScreen === screen.id 
+                    ? 'bg-blue-600' 
+                    : 'hover:bg-gray-700'
+                }`}
+              >
+                <Icon size={20} />
+                <span>{screen.name}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="mt-auto pt-8">
+          <button className="w-full flex items-center gap-3 px-4 py-3 rounded hover:bg-gray-700">
+            <Settings size={20} />
+            <span>Settings</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 overflow-auto">
+        {activeScreen === 'dashboard' && <DashboardScreen />}
+        {activeScreen === 'map' && <MapScreen />}
+        {activeScreen === 'detection' && <DetectionScreen />}
+        {activeScreen === 'volume' && <VolumeScreen />}
+        {activeScreen === 'viz3d' && <Viz3DScreen />}
+        {activeScreen === 'report' && <ReportScreen />}
+      </div>
+    </div>
+  );
+};
+
+const DashboardScreen = () => (
+  <div className="p-8">
+    <div className="mb-6">
+      <h2 className="text-2xl font-bold text-gray-800">Mining Activity Dashboard</h2>
+      <p className="text-gray-600 mt-1">Overview of detected mining areas and compliance status</p>
+    </div>
+
+    {/* Stats Cards */}
+    <div className="grid grid-cols-4 gap-4 mb-8">
+      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
+        <div className="text-gray-500 text-sm mb-1">Total Mining Areas</div>
+        <div className="text-3xl font-bold">247</div>
+        <div className="text-green-600 text-sm mt-2">↑ 12% from last month</div>
+      </div>
+      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
+        <div className="text-gray-500 text-sm mb-1">Authorized Area</div>
+        <div className="text-3xl font-bold">1,450 ha</div>
+        <div className="text-gray-600 text-sm mt-2">Within boundaries</div>
+      </div>
+      <div className="bg-white p-6 rounded-lg border-2 border-red-200 bg-red-50">
+        <div className="text-red-700 text-sm mb-1 flex items-center gap-2">
+          <AlertTriangle size={16} /> Illegal Mining
+        </div>
+        <div className="text-3xl font-bold text-red-700">43 sites</div>
+        <div className="text-red-600 text-sm mt-2">Outside boundaries</div>
+      </div>
+      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
+        <div className="text-gray-500 text-sm mb-1">Total Volume Est.</div>
+        <div className="text-3xl font-bold">2.3M m³</div>
+        <div className="text-gray-600 text-sm mt-2">Last scan: 2 days ago</div>
+      </div>
+    </div>
+
+    {/* Recent Activity */}
+    <div className="bg-white rounded-lg border-2 border-gray-200 p-6 mb-6">
+      <h3 className="text-lg font-semibold mb-4">Recent Detections</h3>
+      <div className="space-y-3">
+        {[1, 2, 3, 4].map(i => (
+          <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 bg-gray-300 rounded border border-gray-400" />
+              <div>
+                <div className="font-medium">Mining Site #{243 + i}</div>
+                <div className="text-sm text-gray-600">District: Nashik | Detected: Oct {7 - i}, 2025</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className={`px-3 py-1 rounded text-sm ${i === 2 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+                {i === 2 ? 'Non-compliant' : 'Compliant'}
+              </span>
+              <button className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">View</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* Quick Actions */}
+    <div className="grid grid-cols-3 gap-4">
+      <button className="bg-white p-6 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition">
+        <Upload size={32} className="mb-3 text-blue-600" />
+        <div className="font-semibold">Upload Satellite Data</div>
+        <div className="text-sm text-gray-600 mt-1">EO/SAR imagery</div>
+      </button>
+      <button className="bg-white p-6 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition">
+        <Layers size={32} className="mb-3 text-blue-600" />
+        <div className="font-semibold">Run Detection</div>
+        <div className="text-sm text-gray-600 mt-1">Analyze new areas</div>
+      </button>
+      <button className="bg-white p-6 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition">
+        <FileText size={32} className="mb-3 text-blue-600" />
+        <div className="font-semibold">Generate Report</div>
+        <div className="text-sm text-gray-600 mt-1">Export findings</div>
+      </button>
+    </div>
+  </div>
+);
+
+const MapScreen = () => (
+  <div className="h-full flex flex-col">
+    {/* Toolbar */}
+    <div className="bg-white border-b-2 border-gray-200 p-4 flex items-center justify-between">
+      <div className="flex items-center gap-4">
+        <h2 className="text-xl font-bold">Interactive Map Analysis</h2>
+        <select className="border-2 border-gray-300 rounded px-3 py-2">
+          <option>Nashik District</option>
+          <option>Maharashtra State</option>
+          <option>All India</option>
+        </select>
+      </div>
+      <div className="flex items-center gap-2">
+        <button className="px-4 py-2 bg-white border-2 border-gray-300 rounded hover:bg-gray-50">
+          <Upload size={18} className="inline mr-2" />
+          Load Boundary
+        </button>
+        <button className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+          <Layers size={18} className="inline mr-2" />
+          Toggle Layers
+        </button>
+      </div>
+    </div>
+
+    <div className="flex-1 flex">
+      {/* Map Area */}
+      <div className="flex-1 bg-gray-200 relative">
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-center">
+            <Map size={64} className="mx-auto mb-4 text-gray-400" />
+            <div className="text-gray-600 font-medium">Interactive Map Canvas</div>
+            <div className="text-sm text-gray-500 mt-2">
+              • Base layer with satellite imagery<br/>
+              • Boundary overlays (.shp, .kml)<br/>
+              • Detected mining areas highlighted<br/>
+              • Color-coded: Green (compliant) / Red (illegal)
+            </div>
+          </div>
+        </div>
+
+        {/* Map Controls */}
+        <div className="absolute top-4 right-4 bg-white rounded-lg border-2 border-gray-300 p-2 space-y-2">
+          <button className="w-10 h-10 border-2 border-gray-300 rounded hover:bg-gray-100">+</button>
+          <button className="w-10 h-10 border-2 border-gray-300 rounded hover:bg-gray-100">−</button>
+          <button className="w-10 h-10 border-2 border-gray-300 rounded hover:bg-gray-100">⟲</button>
+        </div>
+
+        {/* Legend */}
+        <div className="absolute bottom-4 left-4 bg-white rounded-lg border-2 border-gray-300 p-4">
+          <div className="font-semibold mb-3">Legend</div>
+          <div className="space-y-2 text-sm">
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-blue-200 border-2 border-blue-500" />
+              <span>Authorized Boundary</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-green-200 border-2 border-green-500" />
+              <span>Compliant Mining</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-red-200 border-2 border-red-500" />
+              <span>Illegal Mining</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Side Panel */}
+      <div className="w-80 bg-white border-l-2 border-gray-200 p-4 overflow-auto">
+        <h3 className="font-semibold mb-4">Mining Sites</h3>
+        
+        <div className="space-y-3">
+          {[
+            { id: 'MS-001', status: 'compliant', area: '45.2 ha' },
+            { id: 'MS-002', status: 'illegal', area: '12.8 ha' },
+            { id: 'MS-003', status: 'compliant', area: '67.5 ha' },
+            { id: 'MS-004', status: 'illegal', area: '8.3 ha' }
+          ].map(site => (
+            <div key={site.id} className="p-3 border-2 border-gray-200 rounded hover:border-blue-500 cursor-pointer">
+              <div className="flex items-center justify-between mb-2">
+                <div className="font-medium">{site.id}</div>
+                <span className={`px-2 py-1 rounded text-xs ${
+                  site.status === 'illegal' 
+                    ? 'bg-red-100 text-red-700' 
+                    : 'bg-green-100 text-green-700'
+                }`}>
+                  {site.status === 'illegal' ? 'Outside Boundary' : 'Within Boundary'}
+                </span>
+              </div>
+              <div className="text-sm text-gray-600">Area: {site.area}</div>
+              <button className="mt-2 w-full px-3 py-1 bg-blue-50 text-blue-600 rounded text-sm hover:bg-blue-100">
+                View Details
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 p-4 bg-gray-50 rounded border-2 border-gray-200">
+          <h4 className="font-semibold mb-2">Summary Statistics</h4>
+          <div className="text-sm space-y-1">
+            <div>Total Sites: <strong>247</strong></div>
+            <div>Within Boundary: <strong>204</strong></div>
+            <div className="text-red-600">Outside Boundary: <strong>43</strong></div>
+            <div className="pt-2 border-t border-gray-300 mt-2">
+              Illegal Area: <strong className="text-red-600">156.7 ha</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const DetectionScreen = () => (
+  <div className="p-8">
+    <h2 className="text-2xl font-bold mb-6">Mining Detection Module</h2>
+
+    <div className="grid grid-cols-2 gap-6">
+      {/* Input Section */}
+      <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+        <h3 className="text-lg font-semibold mb-4">Input Data</h3>
+        
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium mb-2">Satellite Imagery</label>
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-500 cursor-pointer">
+              <Upload size={32} className="mx-auto mb-2 text-gray-400" />
+              <div className="text-sm text-gray-600">
+                Drop EO/SAR imagery here or click to browse
+              </div>
+              <div className="text-xs text-gray-500 mt-1">
+                Supported: .tif, .geotiff, .hdf
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">Boundary Layer (Optional)</label>
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 cursor-pointer">
+              <Upload size={24} className="mx-auto mb-2 text-gray-400" />
+              <div className="text-sm text-gray-600">
+                Upload .shp or .kml file
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">DEM Data (For volume calc)</label>
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 cursor-pointer">
+              <Upload size={24} className="mx-auto mb-2 text-gray-400" />
+              <div className="text-sm text-gray-600">
+                Upload DEM file
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Detection Settings */}
+      <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+        <h3 className="text-lg font-semibold mb-4">Detection Parameters</h3>
+        
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium mb-2">Detection Model</label>
+            <select className="w-full border-2 border-gray-300 rounded px-3 py-2">
+              <option>CNN-based Detection (Recommended)</option>
+              <option>Spectral Index Analysis</option>
+              <option>Change Detection (Temporal)</option>
+              <option>Hybrid Model</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">Sensitivity Threshold</label>
+            <input type="range" className="w-full" />
+            <div className="flex justify-between text-xs text-gray-600 mt-1">
+              <span>Low (fewer false positives)</span>
+              <span>High (catches more)</span>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">Minimum Mining Area</label>
+            <input type="text" className="w-full border-2 border-gray-300 rounded px-3 py-2" placeholder="0.5 hectares" />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input type="checkbox" id="boundary-check" className="w-4 h-4" defaultChecked />
+            <label htmlFor="boundary-check" className="text-sm">
+              Check for out-of-boundary activity
+            </label>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input type="checkbox" id="calc-volume" className="w-4 h-4" />
+            <label htmlFor="calc-volume" className="text-sm">
+              Calculate volume using DEM
+            </label>
+          </div>
+        </div>
+
+        <button className="w-full mt-6 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+          <Layers size={20} className="inline mr-2" />
+          Run Detection
+        </button>
+      </div>
+    </div>
+
+    {/* Results Preview */}
+    <div className="mt-6 bg-white rounded-lg border-2 border-gray-200 p-6">
+      <h3 className="text-lg font-semibold mb-4">Detection Results</h3>
+      <div className="text-center py-12 text-gray-400">
+        <Layers size={48} className="mx-auto mb-3 opacity-50" />
+        <div>Results will appear here after running detection</div>
+      </div>
+    </div>
+  </div>
+);
+
+const VolumeScreen = () => (
+  <div className="p-8">
+    <h2 className="text-2xl font-bold mb-6">Volume & Depth Calculator</h2>
+
+    <div className="grid grid-cols-3 gap-6 mb-6">
+      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
+        <div className="text-gray-500 text-sm mb-1">Mining Depth (Avg)</div>
+        <div className="text-3xl font-bold">24.7 m</div>
+        <div className="text-gray-600 text-sm mt-2">Max: 45.2 m</div>
+      </div>
+      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
+        <div className="text-gray-500 text-sm mb-1">Excavated Volume</div>
+        <div className="text-3xl font-bold">1.2M m³</div>
+        <div className="text-gray-600 text-sm mt-2">Simpson's method</div>
+      </div>
+      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
+        <div className="text-gray-500 text-sm mb-1">Surface Area</div>
+        <div className="text-3xl font-bold">67.5 ha</div>
+        <div className="text-gray-600 text-sm mt-2">Active mining zone</div>
+      </div>
+    </div>
+
+    <div className="grid grid-cols-2 gap-6">
+      {/* Left: Site Selection */}
+      <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+        <h3 className="text-lg font-semibold mb-4">Select Mining Site</h3>
+        <select className="w-full border-2 border-gray-300 rounded px-3 py-2 mb-4">
+          <option>MS-001 - Nashik Site A</option>
+          <option>MS-002 - Nashik Site B</option>
+          <option>MS-003 - Dhule Site C</option>
+        </select>
+
+        <div className="mb-4">
+          <h4 className="text-sm font-medium mb-2">Calculation Method</h4>
+          <div className="space-y-2">
+            <label className="flex items-center gap-2">
+              <input type="radio" name="method" defaultChecked />
+              <span className="text-sm">Simpson's Rule (Recommended)</span>
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="radio" name="method" />
+              <span className="text-sm">Trapezoidal Rule</span>
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="radio" name="method" />
+              <span className="text-sm">Grid-based Integration</span>
+            </label>
+          </div>
+        </div>
+
+        <button className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          <Calculator size={20} className="inline mr-2" />
+          Calculate Volume
+        </button>
+
+        <div className="mt-6 p-4 bg-blue-50 rounded border border-blue-200">
+          <h4 className="font-medium text-sm mb-2">Calculation Details</h4>
+          <div className="text-xs space-y-1 text-gray-700">
+            <div>Grid Resolution: 10m × 10m</div>
+            <div>Sample Points: 4,572</div>
+            <div>Base Elevation: 485m ASL</div>
+            <div>Processing Time: ~2 min</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Right: Depth Map Visualization */}
+      <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
+        <h3 className="text-lg font-semibold mb-4">Depth Map</h3>
+        <div className="bg-gray-100 rounded border-2 border-gray-300 h-64 flex items-center justify-center">
+          <div className="text-center text-gray-500">
+            <div className="text-sm mb-2">Heat map visualization</div>
+            <div className="text-xs">Color-coded depth profile</div>
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <h4 className="text-sm font-medium mb-2">Depth Distribution</h4>
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="w-12 text-xs text-gray-600">0-10m</div>
+              <div className="flex-1 bg-gray-200 rounded h-6 overflow-hidden">
+                <div className="bg-green-400 h-full" style={{width: '30%'}} />
+              </div>
+              <div className="w-12 text-xs text-gray-600 text-right">30%</div>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-12 text-xs text-gray-600">10-25m</div>
+              <div className="flex-1 bg-gray-200 rounded h-6 over
