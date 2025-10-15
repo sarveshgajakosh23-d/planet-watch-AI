@@ -1,452 +1,1012 @@
-import React, { useState } from 'react';
-import { Menu, Map, Layers, Box, FileText, Settings, Upload, AlertTriangle, Download, Eye, Calculator } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mining Monitor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-const MiningWireframes = () => {
-  const [activeScreen, setActiveScreen] = useState('dashboard');
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f9fafb;
+        }
 
-  const screens = [
-    { id: 'dashboard', name: 'Dashboard', icon: Menu },
-    { id: 'map', name: 'Map Analysis', icon: Map },
-    { id: 'detection', name: 'Detection', icon: Layers },
-    { id: 'volume', name: 'Volume Calc', icon: Calculator },
-    { id: 'viz3d', name: '3D Viewer', icon: Box },
-    { id: 'report', name: 'Reports', icon: FileText }
-  ];
+        .container {
+            display: flex;
+            height: 100vh;
+        }
 
-  return (
-    <div className="flex h-screen bg-gray-50">
-      {/* Sidebar */}
-      <div className="w-64 bg-gray-800 text-white p-4">
-        <div className="mb-8">
-          <h1 className="text-xl font-bold">Mining Monitor</h1>
-          <p className="text-xs text-gray-400 mt-1">v1.0 - Satellite Detection</p>
-        </div>
-        
-        <nav className="space-y-2">
-          {screens.map(screen => {
-            const Icon = screen.icon;
-            return (
-              <button
-                key={screen.id}
-                onClick={() => setActiveScreen(screen.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded transition ${
-                  activeScreen === screen.id 
-                    ? 'bg-blue-600' 
-                    : 'hover:bg-gray-700'
-                }`}
-              >
-                <Icon size={20} />
-                <span>{screen.name}</span>
-              </button>
-            );
-          })}
-        </nav>
+        .sidebar {
+            width: 256px;
+            background: #1f2937;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
 
-        <div className="mt-auto pt-8">
-          <button className="w-full flex items-center gap-3 px-4 py-3 rounded hover:bg-gray-700">
-            <Settings size={20} />
-            <span>Settings</span>
-          </button>
-        </div>
-      </div>
+        .sidebar-header {
+            margin-bottom: 2rem;
+        }
 
-      {/* Main Content */}
-      <div className="flex-1 overflow-auto">
-        {activeScreen === 'dashboard' && <DashboardScreen />}
-        {activeScreen === 'map' && <MapScreen />}
-        {activeScreen === 'detection' && <DetectionScreen />}
-        {activeScreen === 'volume' && <VolumeScreen />}
-        {activeScreen === 'viz3d' && <Viz3DScreen />}
-        {activeScreen === 'report' && <ReportScreen />}
-      </div>
-    </div>
-  );
-};
+        .sidebar-header h1 {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
 
-const DashboardScreen = () => (
-  <div className="p-8">
-    <div className="mb-6">
-      <h2 className="text-2xl font-bold text-gray-800">Mining Activity Dashboard</h2>
-      <p className="text-gray-600 mt-1">Overview of detected mining areas and compliance status</p>
-    </div>
+        .sidebar-header p {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.25rem;
+        }
 
-    {/* Stats Cards */}
-    <div className="grid grid-cols-4 gap-4 mb-8">
-      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
-        <div className="text-gray-500 text-sm mb-1">Total Mining Areas</div>
-        <div className="text-3xl font-bold">247</div>
-        <div className="text-green-600 text-sm mt-2">↑ 12% from last month</div>
-      </div>
-      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
-        <div className="text-gray-500 text-sm mb-1">Authorized Area</div>
-        <div className="text-3xl font-bold">1,450 ha</div>
-        <div className="text-gray-600 text-sm mt-2">Within boundaries</div>
-      </div>
-      <div className="bg-white p-6 rounded-lg border-2 border-red-200 bg-red-50">
-        <div className="text-red-700 text-sm mb-1 flex items-center gap-2">
-          <AlertTriangle size={16} /> Illegal Mining
-        </div>
-        <div className="text-3xl font-bold text-red-700">43 sites</div>
-        <div className="text-red-600 text-sm mt-2">Outside boundaries</div>
-      </div>
-      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
-        <div className="text-gray-500 text-sm mb-1">Total Volume Est.</div>
-        <div className="text-3xl font-bold">2.3M m³</div>
-        <div className="text-gray-600 text-sm mt-2">Last scan: 2 days ago</div>
-      </div>
-    </div>
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
 
-    {/* Recent Activity */}
-    <div className="bg-white rounded-lg border-2 border-gray-200 p-6 mb-6">
-      <h3 className="text-lg font-semibold mb-4">Recent Detections</h3>
-      <div className="space-y-3">
-        {[1, 2, 3, 4].map(i => (
-          <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 bg-gray-300 rounded border border-gray-400" />
-              <div>
-                <div className="font-medium">Mining Site #{243 + i}</div>
-                <div className="text-sm text-gray-600">District: Nashik | Detected: Oct {7 - i}, 2025</div>
-              </div>
+        .nav-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border: none;
+            background: transparent;
+            color: white;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 1rem;
+        }
+
+        .nav-btn:hover {
+            background: #374151;
+        }
+
+        .nav-btn.active {
+            background: #2563eb;
+        }
+
+        .nav-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .settings-btn {
+            margin-top: auto;
+            padding-top: 2rem;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow: auto;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-header h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .dashboard-header p {
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            border: 2px solid #e5e7eb;
+        }
+
+        .stat-card.alert {
+            border-color: #fecaca;
+            background: #fef2f2;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-card.alert .stat-label {
+            color: #b91c1c;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.875rem;
+            font-weight: bold;
+        }
+
+        .stat-card.alert .stat-value {
+            color: #b91c1c;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-change.positive {
+            color: #16a34a;
+        }
+
+        .stat-change.negative {
+            color: #dc2626;
+        }
+
+        .stat-change.neutral {
+            color: #6b7280;
+        }
+
+        .recent-activity {
+            background: white;
+            border-radius: 0.5rem;
+            border: 2px solid #e5e7eb;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .recent-activity h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-radius: 0.375rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .activity-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .activity-thumb {
+            width: 64px;
+            height: 64px;
+            background: #d1d5db;
+            border-radius: 0.375rem;
+            border: 1px solid #9ca3af;
+        }
+
+        .activity-info .title {
+            font-weight: 500;
+        }
+
+        .activity-info .details {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .activity-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+        }
+
+        .badge.compliant {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge.non-compliant {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .action-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .action-card:hover {
+            border-color: #2563eb;
+        }
+
+        .action-card svg {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 0.75rem;
+            color: #2563eb;
+        }
+
+        .action-card .title {
+            font-weight: 600;
+        }
+
+        .action-card .desc {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        /* Map Screen Styles */
+        .map-screen {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .toolbar {
+            background: white;
+            border-bottom: 2px solid #e5e7eb;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .toolbar-left h2 {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .toolbar-left select {
+            border: 2px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-toolbar {
+            padding: 0.5rem 1rem;
+            border: 2px solid #d1d5db;
+            background: white;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-toolbar:hover {
+            background: #f9fafb;
+        }
+
+        .btn-toolbar.primary {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .btn-toolbar.primary:hover {
+            background: #1d4ed8;
+        }
+
+        .map-container {
+            flex: 1;
+            display: flex;
+        }
+
+        .map-area {
+            flex: 1;
+            background: #e5e7eb;
+            position: relative;
+        }
+
+        .map-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .map-placeholder-content {
+            text-align: center;
+        }
+
+        .map-placeholder-content svg {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1rem;
+            color: #9ca3af;
+        }
+
+        .map-placeholder-content .title {
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .map-placeholder-content .features {
+            font-size: 0.875rem;
+            color: #6b7280;
+            line-height: 1.8;
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: white;
+            border-radius: 0.5rem;
+            border: 2px solid #d1d5db;
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .map-control-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #d1d5db;
+            background: white;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 1.25rem;
+        }
+
+        .map-control-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .map-legend {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            background: white;
+            border-radius: 0.5rem;
+            border: 2px solid #d1d5db;
+            padding: 1rem;
+        }
+
+        .map-legend .title {
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-box {
+            width: 16px;
+            height: 16px;
+            border: 2px solid;
+        }
+
+        .legend-box.blue {
+            background: #bfdbfe;
+            border-color: #2563eb;
+        }
+
+        .legend-box.green {
+            background: #bbf7d0;
+            border-color: #16a34a;
+        }
+
+        .legend-box.red {
+            background: #fecaca;
+            border-color: #dc2626;
+        }
+
+        .side-panel {
+            width: 320px;
+            background: white;
+            border-left: 2px solid #e5e7eb;
+            padding: 1rem;
+            overflow: auto;
+        }
+
+        .side-panel h3 {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .site-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .site-item {
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .site-item:hover {
+            border-color: #2563eb;
+        }
+
+        .site-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .site-id {
+            font-weight: 500;
+        }
+
+        .site-area {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .site-btn {
+            width: 100%;
+            margin-top: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            background: #eff6ff;
+            color: #2563eb;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .site-btn:hover {
+            background: #dbeafe;
+        }
+
+        .summary-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 0.375rem;
+            border: 2px solid #e5e7eb;
+        }
+
+        .summary-box h4 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-stats {
+            font-size: 0.875rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .summary-stats .highlight {
+            color: #dc2626;
+        }
+
+        .summary-stats .divider {
+            padding-top: 0.5rem;
+            border-top: 1px solid #d1d5db;
+            margin-top: 0.5rem;
+        }
+
+        /* Detection Screen Styles */
+        .detection-screen {
+            padding: 2rem;
+        }
+
+        .detection-screen h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+
+        .detection-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 0.5rem;
+            border: 2px solid #e5e7eb;
+            padding: 1.5rem;
+        }
+
+        .panel h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-zone {
+            border: 2px dashed #d1d5db;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .upload-zone:hover {
+            border-color: #2563eb;
+        }
+
+        .upload-zone svg {
+            width: 32px;
+            height: 32px;
+            margin: 0 auto 0.5rem;
+            color: #9ca3af;
+        }
+
+        .upload-zone .main-text {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .upload-zone .sub-text {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .upload-zone.small {
+            padding: 1.5rem;
+        }
+
+        .upload-zone.small svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .form-select {
+            width: 100%;
+            border: 2px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+        .form-input {
+            width: 100%;
+            border: 2px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+        .form-range {
+            width: 100%;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group input {
+            width: 16px;
+            height: 16px;
+        }
+
+        .checkbox-group label {
+            font-size: 0.875rem;
+        }
+
+        .btn-full {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-full:hover {
+            background: #1d4ed8;
+        }
+
+        .results-panel {
+            margin-top: 1.5rem;
+            background: white;
+            border-radius: 0.5rem;
+            border: 2px solid #e5e7eb;
+            padding: 1.5rem;
+        }
+
+        .results-placeholder {
+            text-align: center;
+            padding: 3rem 0;
+            color: #9ca3af;
+        }
+
+        .results-placeholder svg {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 0.75rem;
+            opacity: 0.5;
+        }
+
+        /* Volume Screen Styles */
+        .volume-screen {
+            padding: 2rem;
+        }
+
+        .volume-screen h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+
+        .volume-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .radio-item input {
+            width: 16px;
+            height: 16px;
+        }
+
+        .radio-item label {
+            font-size: 0.875rem;
+        }
+
+        .info-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #eff6ff;
+            border-radius: 0.375rem;
+            border: 1px solid #bfdbfe;
+        }
+
+        .info-box h4 {
+            font-weight: 500;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-list {
+            font-size: 0.75rem;
+            color: #374151;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .viz-box {
+            background: #f3f4f6;
+            border-radius: 0.375rem;
+            border: 2px solid #d1d5db;
+            height: 256px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .viz-box .main {
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .viz-box .sub {
+            font-size: 0.75rem;
+        }
+
+        .depth-chart {
+            margin-top: 1rem;
+        }
+
+        .depth-chart h4 {
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .depth-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .depth-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .depth-label {
+            width: 48px;
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .depth-bar-bg {
+            flex: 1;
+            background: #e5e7eb;
+            border-radius: 0.375rem;
+            height: 24px;
+            overflow: hidden;
+        }
+
+        .depth-bar-fill {
+            height: 100%;
+        }
+
+        .depth-bar-fill.green {
+            background: #86efac;
+        }
+
+        .depth-bar-fill.yellow {
+            background: #fde047;
+        }
+
+        .depth-bar-fill.orange {
+            background: #fb923c;
+        }
+
+        .depth-bar-fill.red {
+            background: #f87171;
+        }
+
+        .depth-percent {
+            width: 48px;
+            font-size: 0.75rem;
+            color: #6b7280;
+            text-align: right;
+        }
+
+        /* Icons */
+        .icon {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .icon-lg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .icon-xl {
+            width: 48px;
+            height: 48px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>Mining Monitor</h1>
+                <p>v1.0 - Satellite Detection</p>
             </div>
-            <div className="flex items-center gap-3">
-              <span className={`px-3 py-1 rounded text-sm ${i === 2 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
-                {i === 2 ? 'Non-compliant' : 'Compliant'}
-              </span>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">View</button>
+            
+            <nav class="nav">
+                <button class="nav-btn active" data-screen="dashboard">
+                    <svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-screen="map">
+                    <svg class="icon" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                    <span>Map Analysis</span>
+                </button>
+                <button class="nav-btn" data-screen="detection">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                    <span>Detection</span>
+                </button>
+                <button class="nav-btn" data-screen="volume">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line></svg>
+                    <span>Volume Calc</span>
+                </button>
+                <button class="nav-btn" data-screen="viz3d">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    <span>3D Viewer</span>
+                </button>
+                <button class="nav-btn" data-screen="report">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <span>Reports</span>
+                </button>
+            </nav>
+
+            <div class="settings-btn">
+                <button class="nav-btn">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v6m0 6v6m9-9h-6m-6 0H3m15.4-6.4l-4.2 4.2m-6.4 6.4l-4.2 4.2m16.8 0l-4.2-4.2m-6.4-6.4L3.6 3.6"></path></svg>
+                    <span>Settings</span>
+                </button>
             </div>
-          </div>
-        ))}
-      </div>
-    </div>
-
-    {/* Quick Actions */}
-    <div className="grid grid-cols-3 gap-4">
-      <button className="bg-white p-6 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition">
-        <Upload size={32} className="mb-3 text-blue-600" />
-        <div className="font-semibold">Upload Satellite Data</div>
-        <div className="text-sm text-gray-600 mt-1">EO/SAR imagery</div>
-      </button>
-      <button className="bg-white p-6 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition">
-        <Layers size={32} className="mb-3 text-blue-600" />
-        <div className="font-semibold">Run Detection</div>
-        <div className="text-sm text-gray-600 mt-1">Analyze new areas</div>
-      </button>
-      <button className="bg-white p-6 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition">
-        <FileText size={32} className="mb-3 text-blue-600" />
-        <div className="font-semibold">Generate Report</div>
-        <div className="text-sm text-gray-600 mt-1">Export findings</div>
-      </button>
-    </div>
-  </div>
-);
-
-const MapScreen = () => (
-  <div className="h-full flex flex-col">
-    {/* Toolbar */}
-    <div className="bg-white border-b-2 border-gray-200 p-4 flex items-center justify-between">
-      <div className="flex items-center gap-4">
-        <h2 className="text-xl font-bold">Interactive Map Analysis</h2>
-        <select className="border-2 border-gray-300 rounded px-3 py-2">
-          <option>Nashik District</option>
-          <option>Maharashtra State</option>
-          <option>All India</option>
-        </select>
-      </div>
-      <div className="flex items-center gap-2">
-        <button className="px-4 py-2 bg-white border-2 border-gray-300 rounded hover:bg-gray-50">
-          <Upload size={18} className="inline mr-2" />
-          Load Boundary
-        </button>
-        <button className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-          <Layers size={18} className="inline mr-2" />
-          Toggle Layers
-        </button>
-      </div>
-    </div>
-
-    <div className="flex-1 flex">
-      {/* Map Area */}
-      <div className="flex-1 bg-gray-200 relative">
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center">
-            <Map size={64} className="mx-auto mb-4 text-gray-400" />
-            <div className="text-gray-600 font-medium">Interactive Map Canvas</div>
-            <div className="text-sm text-gray-500 mt-2">
-              • Base layer with satellite imagery<br/>
-              • Boundary overlays (.shp, .kml)<br/>
-              • Detected mining areas highlighted<br/>
-              • Color-coded: Green (compliant) / Red (illegal)
-            </div>
-          </div>
         </div>
 
-        {/* Map Controls */}
-        <div className="absolute top-4 right-4 bg-white rounded-lg border-2 border-gray-300 p-2 space-y-2">
-          <button className="w-10 h-10 border-2 border-gray-300 rounded hover:bg-gray-100">+</button>
-          <button className="w-10 h-10 border-2 border-gray-300 rounded hover:bg-gray-100">−</button>
-          <button className="w-10 h-10 border-2 border-gray-300 rounded hover:bg-gray-100">⟲</button>
-        </div>
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Screen -->
+            <div id="dashboard" class="screen active dashboard">
+                <div class="dashboard-header">
+                    <h2>Mining Activity Dashboard</h2>
+                    <p>Overview of detected mining areas and compliance status</p>
+                </div>
 
-        {/* Legend */}
-        <div className="absolute bottom-4 left-4 bg-white rounded-lg border-2 border-gray-300 p-4">
-          <div className="font-semibold mb-3">Legend</div>
-          <div className="space-y-2 text-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-blue-200 border-2 border-blue-500" />
-              <span>Authorized Boundary</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-green-200 border-2 border-green-500" />
-              <span>Compliant Mining</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-red-200 border-2 border-red-500" />
-              <span>Illegal Mining</span>
-            </div>
-          </div>
-        </div>
-      </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Mining Areas</div>
+                        <div class="stat-value">247</div>
+                        <div class="stat-change positive">↑ 12% from last month</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Authorized Area</div>
+                        <div class="stat-value">1,450 ha</div>
+                        <div class="stat-change neutral">Within boundaries</div>
+                    </div>
+                    <div class="stat-card alert">
+                        <div class="stat-label">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                            Illegal Mining
+                        </div>
+                        <div class="stat-value">43 sites</div>
+                        <div class="stat-change negative">Outside boundaries</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Volume Est.</div>
+                        <div class="stat-value">2.3M m³</div>
+                        <div class="stat-change neutral">Last scan: 2 days ago</div>
+                    </div>
+                </div>
 
-      {/* Side Panel */}
-      <div className="w-80 bg-white border-l-2 border-gray-200 p-4 overflow-auto">
-        <h3 className="font-semibold mb-4">Mining Sites</h3>
-        
-        <div className="space-y-3">
-          {[
-            { id: 'MS-001', status: 'compliant', area: '45.2 ha' },
-            { id: 'MS-002', status: 'illegal', area: '12.8 ha' },
-            { id: 'MS-003', status: 'compliant', area: '67.5 ha' },
-            { id: 'MS-004', status: 'illegal', area: '8.3 ha' }
-          ].map(site => (
-            <div key={site.id} className="p-3 border-2 border-gray-200 rounded hover:border-blue-500 cursor-pointer">
-              <div className="flex items-center justify-between mb-2">
-                <div className="font-medium">{site.id}</div>
-                <span className={`px-2 py-1 rounded text-xs ${
-                  site.status === 'illegal' 
-                    ? 'bg-red-100 text-red-700' 
-                    : 'bg-green-100 text-green-700'
-                }`}>
-                  {site.status === 'illegal' ? 'Outside Boundary' : 'Within Boundary'}
-                </span>
-              </div>
-              <div className="text-sm text-gray-600">Area: {site.area}</div>
-              <button className="mt-2 w-full px-3 py-1 bg-blue-50 text-blue-600 rounded text-sm hover:bg-blue-100">
-                View Details
-              </button>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-6 p-4 bg-gray-50 rounded border-2 border-gray-200">
-          <h4 className="font-semibold mb-2">Summary Statistics</h4>
-          <div className="text-sm space-y-1">
-            <div>Total Sites: <strong>247</strong></div>
-            <div>Within Boundary: <strong>204</strong></div>
-            <div className="text-red-600">Outside Boundary: <strong>43</strong></div>
-            <div className="pt-2 border-t border-gray-300 mt-2">
-              Illegal Area: <strong className="text-red-600">156.7 ha</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-);
-
-const DetectionScreen = () => (
-  <div className="p-8">
-    <h2 className="text-2xl font-bold mb-6">Mining Detection Module</h2>
-
-    <div className="grid grid-cols-2 gap-6">
-      {/* Input Section */}
-      <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
-        <h3 className="text-lg font-semibold mb-4">Input Data</h3>
-        
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">Satellite Imagery</label>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-500 cursor-pointer">
-              <Upload size={32} className="mx-auto mb-2 text-gray-400" />
-              <div className="text-sm text-gray-600">
-                Drop EO/SAR imagery here or click to browse
-              </div>
-              <div className="text-xs text-gray-500 mt-1">
-                Supported: .tif, .geotiff, .hdf
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2">Boundary Layer (Optional)</label>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 cursor-pointer">
-              <Upload size={24} className="mx-auto mb-2 text-gray-400" />
-              <div className="text-sm text-gray-600">
-                Upload .shp or .kml file
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2">DEM Data (For volume calc)</label>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 cursor-pointer">
-              <Upload size={24} className="mx-auto mb-2 text-gray-400" />
-              <div className="text-sm text-gray-600">
-                Upload DEM file
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Detection Settings */}
-      <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
-        <h3 className="text-lg font-semibold mb-4">Detection Parameters</h3>
-        
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">Detection Model</label>
-            <select className="w-full border-2 border-gray-300 rounded px-3 py-2">
-              <option>CNN-based Detection (Recommended)</option>
-              <option>Spectral Index Analysis</option>
-              <option>Change Detection (Temporal)</option>
-              <option>Hybrid Model</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2">Sensitivity Threshold</label>
-            <input type="range" className="w-full" />
-            <div className="flex justify-between text-xs text-gray-600 mt-1">
-              <span>Low (fewer false positives)</span>
-              <span>High (catches more)</span>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2">Minimum Mining Area</label>
-            <input type="text" className="w-full border-2 border-gray-300 rounded px-3 py-2" placeholder="0.5 hectares" />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <input type="checkbox" id="boundary-check" className="w-4 h-4" defaultChecked />
-            <label htmlFor="boundary-check" className="text-sm">
-              Check for out-of-boundary activity
-            </label>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <input type="checkbox" id="calc-volume" className="w-4 h-4" />
-            <label htmlFor="calc-volume" className="text-sm">
-              Calculate volume using DEM
-            </label>
-          </div>
-        </div>
-
-        <button className="w-full mt-6 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
-          <Layers size={20} className="inline mr-2" />
-          Run Detection
-        </button>
-      </div>
-    </div>
-
-    {/* Results Preview */}
-    <div className="mt-6 bg-white rounded-lg border-2 border-gray-200 p-6">
-      <h3 className="text-lg font-semibold mb-4">Detection Results</h3>
-      <div className="text-center py-12 text-gray-400">
-        <Layers size={48} className="mx-auto mb-3 opacity-50" />
-        <div>Results will appear here after running detection</div>
-      </div>
-    </div>
-  </div>
-);
-
-const VolumeScreen = () => (
-  <div className="p-8">
-    <h2 className="text-2xl font-bold mb-6">Volume & Depth Calculator</h2>
-
-    <div className="grid grid-cols-3 gap-6 mb-6">
-      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
-        <div className="text-gray-500 text-sm mb-1">Mining Depth (Avg)</div>
-        <div className="text-3xl font-bold">24.7 m</div>
-        <div className="text-gray-600 text-sm mt-2">Max: 45.2 m</div>
-      </div>
-      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
-        <div className="text-gray-500 text-sm mb-1">Excavated Volume</div>
-        <div className="text-3xl font-bold">1.2M m³</div>
-        <div className="text-gray-600 text-sm mt-2">Simpson's method</div>
-      </div>
-      <div className="bg-white p-6 rounded-lg border-2 border-gray-200">
-        <div className="text-gray-500 text-sm mb-1">Surface Area</div>
-        <div className="text-3xl font-bold">67.5 ha</div>
-        <div className="text-gray-600 text-sm mt-2">Active mining zone</div>
-      </div>
-    </div>
-
-    <div className="grid grid-cols-2 gap-6">
-      {/* Left: Site Selection */}
-      <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
-        <h3 className="text-lg font-semibold mb-4">Select Mining Site</h3>
-        <select className="w-full border-2 border-gray-300 rounded px-3 py-2 mb-4">
-          <option>MS-001 - Nashik Site A</option>
-          <option>MS-002 - Nashik Site B</option>
-          <option>MS-003 - Dhule Site C</option>
-        </select>
-
-        <div className="mb-4">
-          <h4 className="text-sm font-medium mb-2">Calculation Method</h4>
-          <div className="space-y-2">
-            <label className="flex items-center gap-2">
-              <input type="radio" name="method" defaultChecked />
-              <span className="text-sm">Simpson's Rule (Recommended)</span>
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="radio" name="method" />
-              <span className="text-sm">Trapezoidal Rule</span>
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="radio" name="method" />
-              <span className="text-sm">Grid-based Integration</span>
-            </label>
-          </div>
-        </div>
-
-        <button className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-          <Calculator size={20} className="inline mr-2" />
-          Calculate Volume
-        </button>
-
-        <div className="mt-6 p-4 bg-blue-50 rounded border border-blue-200">
-          <h4 className="font-medium text-sm mb-2">Calculation Details</h4>
-          <div className="text-xs space-y-1 text-gray-700">
-            <div>Grid Resolution: 10m × 10m</div>
-            <div>Sample Points: 4,572</div>
-            <div>Base Elevation: 485m ASL</div>
-            <div>Processing Time: ~2 min</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Right: Depth Map Visualization */}
-      <div className="bg-white rounded-lg border-2 border-gray-200 p-6">
-        <h3 className="text-lg font-semibold mb-4">Depth Map</h3>
-        <div className="bg-gray-100 rounded border-2 border-gray-300 h-64 flex items-center justify-center">
-          <div className="text-center text-gray-500">
-            <div className="text-sm mb-2">Heat map visualization</div>
-            <div className="text-xs">Color-coded depth profile</div>
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <h4 className="text-sm font-medium mb-2">Depth Distribution</h4>
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <div className="w-12 text-xs text-gray-600">0-10m</div>
-              <div className="flex-1 bg-gray-200 rounded h-6 overflow-hidden">
-                <div className="bg-green-400 h-full" style={{width: '30%'}} />
-              </div>
-              <div className="w-12 text-xs text-gray-600 text-right">30%</div>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-12 text-xs text-gray-600">10-25m</div>
-              <div className="flex-1 bg-gray-200 rounded h-6 over
+                <div class="recent-activity">
+                    <h3>Recent Detections</h3>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-left">
+                                <div class="activity-thumb"></div>
+                                <div class="activity-info">
+                                    <div class="title">Mining Site #244</div>
+                                    <div class="details">District: Nashik | Detected: Oct 7, 2025</div>
+                                </div>
+                            </div>
+                            <div class="activity-right">
+                                <span class="badge compliant">Compliant</span>
+                                <button class="btn btn-primary">View</button>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-left">
+                                <div class="activity-thumb"></div>
+                                <div class="activity-info">
+                                    <div class="title">Mining Site #245</div>
+                                    <div class="details
